@@ -1,0 +1,63 @@
+name: Build VeniceChat.exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Release (win-x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore packages
+        run: dotnet restore VeniceChat/VeniceChat.csproj
+
+      - name: Publish VeniceChat.exe
+        run: |
+          dotnet publish VeniceChat/VeniceChat.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            /p:PublishSingleFile=true `
+            /p:EnableCompressionInSingleFile=true `
+            /p:IncludeNativeLibrariesForSelfExtract=true `
+            /p:PublishReadyToRun=false `
+            --output dist
+
+      - name: Show artifact size
+        run: |
+          $f = Get-Item dist\VeniceChat.exe
+          Write-Host "VeniceChat.exe - $([math]::Round($f.Length/1MB,1)) MB"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeniceChat-win-x64
+          path: dist\VeniceChat.exe
+          retention-days: 14
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "Venice Chat - latest build"
+          body: |
+            ## Venice Chat - Self-Contained Windows EXE
+            Built automatically from the latest main commit.
+            Download VeniceChat.exe, double-click, enter your Featherless API key in Settings.
+          files: dist\VeniceChat.exe
+          prerelease: false
+          make_latest: true
