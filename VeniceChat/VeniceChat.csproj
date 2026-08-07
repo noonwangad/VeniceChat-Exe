@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>VeniceChat</AssemblyName>
+    <RootNamespace>VeniceChat</RootNamespace>
+    <ApplicationManifest>App.manifest</ApplicationManifest>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Single-file self-contained EXE -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+
+    <!-- Assembly metadata -->
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>Venice Chat</Product>
+    <Company>Venice</Company>
+    <Description>Venice Uncensored AI Chat - self-contained desktop GUI</Description>
+    <Copyright>2026</Copyright>
+
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- WebView2 - the only dependency (Edge runtime ships with Windows 10/11) -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2849.39" />
+  </ItemGroup>
+
+  <!-- Embed the Venice GUI HTML directly into the EXE binary -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\venice-gui.html" />
+  </ItemGroup>
+
+</Project>
